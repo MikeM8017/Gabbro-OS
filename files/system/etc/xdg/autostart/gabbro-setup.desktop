@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Gabbro-OS Setup Wizard
-Exec=ghostty --title="Gabbro-OS Setup" -e /usr/local/bin/gabbro-setup
+Exec=ghostty --title="Gabbro-OS Setup" -e /usr/bin/gabbro-setup
 OnlyShowIn=niri;
 X-GNOME-Autostart-enabled=true
