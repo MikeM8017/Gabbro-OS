@@ -28,6 +28,11 @@ modules:
         - adwaita-icon-theme
         - plymouth
         - plymouth-plugin-script
+        - syncthing
+        - firewalld
+        - pciutils
+        - cryptsetup
+        - systemd-resolved
 
         # Niri Compositor + Dux Modular Shell (DMS)
         - niri
@@ -76,6 +81,8 @@ modules:
       - "sed -i -e 's/^NAME=.*/NAME=\"Gabbro-OS\"/' -e 's/^PRETTY_NAME=.*/PRETTY_NAME=\"Gabbro-OS\"/' -e '/^VARIANT=/d' -e '/^VARIANT_ID=/d' /usr/lib/os-release"
       - "printf '\\nVARIANT=\"Tectonic\"\\nVARIANT_ID=\"gabbro-tectonic\"\\n' >> /usr/lib/os-release"
       - "mkdir -p /etc/plymouth && printf '[Daemon]\\nTheme=gabbro-tectonic\\nShowDelay=0\\nDeviceTimeout=3\\n' > /etc/plymouth/plymouthd.conf"
+      - "chmod 0755 /usr/local/bin/gabbro-setup /usr/local/bin/gabbro-rollback"
+      - "firewall-offline-cmd --add-port=53317/tcp --add-port=53317/udp --add-port=22000/tcp --add-port=22000/udp --add-port=21027/udp"
 
   # Enable fast, non-blocking services & mask boot stalls
   - type: systemd
@@ -84,6 +91,8 @@ modules:
         - NetworkManager.service
         - bluetooth.service
         - greetd.service
+        - firewalld.service
+        - systemd-resolved.service
         - podman.socket
         - libvirtd.socket
       disabled:
@@ -101,5 +110,6 @@ modules:
         - com.github.tchx84.Flatseal
         - io.gitlab.librewolf-community
         - com.jeffser.Alpaca
+        - org.localsend.localsend_app
 
   - type: signing

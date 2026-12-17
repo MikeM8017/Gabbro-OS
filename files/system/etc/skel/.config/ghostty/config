@@ -1,0 +1,11 @@
+theme = dark:Ayu Mirage,light:Ayu Light
+background = #050505
+foreground = #f5f5f5
+cursor-color = #ffffff
+cursor-style = block
+font-family = JetBrains Mono
+font-size = 12
+window-padding-x = 14
+window-padding-y = 12
+background-opacity = 0.94
+confirm-close-surface = false

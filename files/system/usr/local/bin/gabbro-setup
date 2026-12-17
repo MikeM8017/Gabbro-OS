@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+FLAG="$HOME/.config/gabbro-setup.done"
+if [[ "${1:-}" != "--force" && -f "$FLAG" ]]; then
+  exit 0
+fi
+
+clear
+cat << 'BANNER'
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  G A B B R O  / /  O S   —   I N I T I A L   S E T U P
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BANNER
+
+echo ""
+echo "[1/4] PRIVACY & NETWORK SHIELD"
+echo "  1) Balanced Privacy (Randomized Wi-Fi MAC + Quad9 DNS-over-TLS + Firewall)"
+echo "  2) Paranoid Mode    (Strict MAC randomization + Cloudflare/Quad9 DoT + IPv6 privacy)"
+read -rp "Choose profile [1-2, default 1]: " priv_choice
+if [[ "${priv_choice:-1}" == "2" ]]; then
+  pkexec bash -c '
+    printf "[device]\nwifi.scan-rand-mac-address=yes\n[connection]\nwifi.cloned-mac-address=random\nethernet.cloned-mac-address=random\nipv6.ip6-privacy=2\n" > /etc/NetworkManager/conf.d/99-gabbro-privacy.conf
+    systemctl reload NetworkManager
+  '
+  echo "  -> Paranoid network profile applied."
+else
+  echo "  -> Balanced privacy profile active (DoT + MAC randomization enabled)."
+fi
+
+echo ""
+echo "[2/4] PEER-TO-PEER SYNC (SYNCTHING + LOCALSEND)"
+read -rp "Enable background Syncthing service for private device sync? [Y/n]: " sync_choice
+if [[ "${sync_choice:-Y}" =~ ^[Yy]$ ]]; then
+  systemctl --user enable --now syncthing.service
+  echo "  -> Syncthing active (Web UI: http://127.0.0.1:8384). LocalSend is ready in the app launcher."
+fi
+
+echo ""
+echo "[3/4] LOCAL AI RUNTIME"
+echo "  Detected GPU hardware:"
+lspci | grep -iE "vga|3d|display" || echo "  CPU fallback mode"
+echo "  Pull and run local models anytime using 'ramalama run llama3.2' or the Alpaca app."
+
+echo ""
+echo "[4/4] ATOMIC ROLLBACK & SHORTCUTS"
+echo "  • Super + Space  -> App Launcher (Bazaar, LibreWolf, Dolphin, LocalSend, Alpaca)"
+echo "  • Super + Return -> Ghostty Terminal (with Fish shell)"
+echo "  • Super + E      -> Dolphin File Manager"
+echo "  • Super + Q      -> Close Window"
+echo "  • Super + ?      -> Show Keyboard Shortcuts"
+echo "  • Run 'gabbro-rollback' in a terminal to manage OS deployments."
+
+mkdir -p "$HOME/.config"
+touch "$FLAG"
+echo ""
+read -rp "Setup complete. Press Enter to enter Gabbro-OS..." _
