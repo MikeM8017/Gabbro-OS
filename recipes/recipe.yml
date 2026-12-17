@@ -6,9 +6,8 @@ image-version: latest
 modules:
   - type: rpm-ostree
     repos:
-      - https://fedorainfracloud.org
-      - https://fedorainfracloud.org
-      - https://fedorainfracloud.org
+      - https://copr.fedorainfracloud.org/coprs/avengemedia/danklinux/repo/fedora-%OS_VERSION%/avengemedia-danklinux-fedora-%OS_VERSION%.repo
+      - https://copr.fedorainfracloud.org/coprs/scottames/ghostty/repo/fedora-%OS_VERSION%/scottames-ghostty-fedora-%OS_VERSION%.repo
     install:
       # Core Audio, Networking & GPU Drivers (Required on bare fedora-base)
       - NetworkManager
