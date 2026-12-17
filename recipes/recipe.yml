@@ -1,30 +1,27 @@
 name: gabbro-os
-description: Minimal immutable Niri distro with Windows 11 container support and local AI
+description: Minimal immutable Niri + DankMaterialShell distro with Windows 11 container support and local AI
 base-image: ghcr.io/blue-build/base-images/fedora-base
 image-version: latest
 
 modules:
   - type: rpm-ostree
+    repos:
+      - https://fedorainfracloud.org
     install:
-      # Core Niri Compositor & Wayland Desktop Essentials
+      # Niri Compositor + DankMaterialShell (DMS)
       - niri
+      - dms
+      - dms-greeter
       - greetd
-      - tuigreet
-      - waybar
-      - fuzzel
-      - mako
-      - swaybg
-      - swaylock
-      - swayidle
+      - matugen
+      - cava
+      - qt6-qtmultimedia
       - xwayland-satellite
       - xdg-desktop-portal-gtk
       - xdg-desktop-portal-gnome
       - polkit-gnome
       - brightnessctl
       - playerctl
-      - pavucontrol
-      - network-manager-applet
-      - blueman
       - ghostty
 
       # Virtualization & Containers (For Windows 11 via WinApps / Dockur)
@@ -45,6 +42,9 @@ modules:
         - greetd.service
         - podman.socket
         - libvirtd.service
+    user:
+      enabled:
+        - dms.service
 
   - type: default-flatpaks
     notify: true
