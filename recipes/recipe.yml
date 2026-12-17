@@ -102,14 +102,15 @@ modules:
         - plymouth-quit-wait.service
 
   # Sandboxed Flatpak Apps + Bazaar App Store (Zero Productivity Bloat)
-  - type: default-flatpaks
-    notify: true
-    system:
-      install:
-        - io.github.kolunmi.Bazaar
-        - com.github.tchx84.Flatseal
-        - io.gitlab.librewolf-community
-        - com.jeffser.Alpaca
-        - org.localsend.localsend_app
+  - type: default-flatpaks@v2
+    configurations:
+      - scope: system
+        notify: true
+        install:
+          - io.github.kolunmi.Bazaar
+          - com.github.tchx84.Flatseal
+          - io.gitlab.librewolf-community
+          - com.jeffser.Alpaca
+          - org.localsend.localsend_app
 
   - type: signing
