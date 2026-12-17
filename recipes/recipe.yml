@@ -7,7 +7,23 @@ modules:
   - type: rpm-ostree
     repos:
       - https://fedorainfracloud.org
+      - https://fedorainfracloud.org
+      - https://fedorainfracloud.org
     install:
+      # Core Audio, Networking & GPU Drivers (Required on bare fedora-base)
+      - NetworkManager
+      - NetworkManager-wifi
+      - pipewire
+      - pipewire-pulseaudio
+      - wireplumber
+      - bluez
+      - mesa-dri-drivers
+      - mesa-vulkan-drivers
+      - vulkan-loader
+      - google-noto-sans-fonts
+      - jetbrains-mono-fonts-all
+      - adwaita-icon-theme
+
       # Niri Compositor + DankMaterialShell (DMS)
       - niri
       - dms
@@ -36,9 +52,24 @@ modules:
       # Local AI Runtime (Works with AMD, Intel, and NVIDIA)
       - ramalama
 
+  # Copy files/system/* (including /etc/greetd/config.toml) into the image
+  - type: files
+    files:
+      - source: system
+        destination: /
+
+  # Ensure greeter user permissions & directories are ready
+  - type: script
+    snippets:
+      - "usermod -aG video,input greeter || true"
+      - "mkdir -p /var/lib/greeter && chown -R greeter:greeter /var/lib/greeter"
+
+  # Enable system and user services
   - type: systemd
     system:
       enabled:
+        - NetworkManager.service
+        - bluetooth.service
         - greetd.service
         - podman.socket
         - libvirtd.service
