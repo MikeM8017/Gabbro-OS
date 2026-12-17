@@ -81,9 +81,6 @@ modules:
         - greetd.service
         - podman.socket
         - libvirtd.service
-    user:
-      enabled:
-        - dms.service
 
   # Sandboxed Flatpak Apps + Bazaar App Store (Zero Productivity Bloat)
   - type: default-flatpaks
