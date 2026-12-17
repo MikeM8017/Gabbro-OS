@@ -36,7 +36,7 @@ modules:
 
         # Niri Compositor + Dux Modular Shell (DMS)
         - niri
-        - dux-shell
+        - dms
         - dux-greeter
         - greetd
         - matugen
@@ -44,7 +44,7 @@ modules:
         - qt6-qtmultimedia
         - xdg-desktop-portal-gtk
         - xdg-desktop-portal-gnome
-        - polkit-gnome
+        - mate-polkit
         - brightnessctl
         - playerctl
 
