@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Gabbro Tectonic
+Description=Monochrome procedural tectonic crystallization and kinetic cipher boot animation for Gabbro-OS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/gabbro-tectonic
+ScriptFile=/usr/share/plymouth/themes/gabbro-tectonic/gabbro-tectonic.script

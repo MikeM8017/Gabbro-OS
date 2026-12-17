@@ -1,5 +1,5 @@
 name: gabbro-os
-description: Minimal immutable Niri + DMS distro with GrapheneOS-grade privacy, sandboxed apps, Windows 11 containers, and on-demand local AI
+description: Minimal immutable Gabbro-OS with monochrome Tectonic boot branding, Niri, DMS, privacy, sandboxed apps, Windows 11 containers, and on-demand local AI
 base-image: ghcr.io/blue-build/base-images/fedora-base
 image-version: latest
 
@@ -11,7 +11,7 @@ modules:
         - duxlabs/dux-repo
         - scottames/ghostty
     install:
-      skip-unavailable: true
+      skip-unavailable: false
       packages:
         # Core Audio, Networking & GPU Drivers
         - NetworkManager
@@ -26,6 +26,13 @@ modules:
         - google-noto-sans-fonts
         - jetbrains-mono-fonts-all
         - adwaita-icon-theme
+        - plymouth
+        - plymouth-plugin-script
+        - syncthing
+        - firewalld
+        - pciutils
+        - cryptsetup
+        - systemd-resolved
 
         # Niri Compositor + Dux Modular Shell (DMS)
         - niri
@@ -65,25 +72,34 @@ modules:
       - source: system
         destination: /
 
-  # Set Fish as default shell for new users & configure greeter permissions
+  # Fast-boot optimizations (5-7s target) + greeter, OS branding, and Fish shell setup
   - type: script
     snippets:
       - "usermod -aG video,input greeter || true"
       - "mkdir -p /var/lib/greeter && chown -R greeter:greeter /var/lib/greeter"
       - "sed -i 's|SHELL=/bin/bash|SHELL=/usr/bin/fish|g' /etc/default/useradd || true"
+      - "sed -i -e 's/^NAME=.*/NAME=\"Gabbro-OS\"/' -e 's/^PRETTY_NAME=.*/PRETTY_NAME=\"Gabbro-OS\"/' -e '/^VARIANT=/d' -e '/^VARIANT_ID=/d' /usr/lib/os-release"
+      - "printf '\\nVARIANT=\"Tectonic\"\\nVARIANT_ID=\"gabbro-tectonic\"\\n' >> /usr/lib/os-release"
+      - "mkdir -p /etc/plymouth && printf '[Daemon]\\nTheme=gabbro-tectonic\\nShowDelay=0\\nDeviceTimeout=3\\n' > /etc/plymouth/plymouthd.conf"
+      - "chmod 0755 /usr/local/bin/gabbro-setup /usr/local/bin/gabbro-rollback"
+      - "firewall-offline-cmd --add-port=53317/tcp --add-port=53317/udp --add-port=22000/tcp --add-port=22000/udp --add-port=21027/udp"
 
-  # Enable system and user services
+  # Enable fast, non-blocking services & mask boot stalls
   - type: systemd
     system:
       enabled:
         - NetworkManager.service
         - bluetooth.service
         - greetd.service
+        - firewalld.service
+        - systemd-resolved.service
         - podman.socket
+        - libvirtd.socket
+      disabled:
         - libvirtd.service
-    user:
-      enabled:
-        - dms.service
+      masked:
+        - NetworkManager-wait-online.service
+        - plymouth-quit-wait.service
 
   # Sandboxed Flatpak Apps + Bazaar App Store (Zero Productivity Bloat)
   - type: default-flatpaks
@@ -94,5 +110,6 @@ modules:
         - com.github.tchx84.Flatseal
         - io.gitlab.librewolf-community
         - com.jeffser.Alpaca
+        - org.localsend.localsend_app
 
   - type: signing

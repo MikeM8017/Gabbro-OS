@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+echo "=== GABBRO-OS // DEPLOYMENT MANAGER ==="
+rpm-ostree status
+echo ""
+echo "Select an action:"
+echo "  [1] Rollback to previous working OS deployment (reboots automatically)"
+echo "  [2] Pin current deployment (protect from garbage collection)"
+echo "  [3] Check for signed Gabbro-OS updates"
+echo "  [4] Exit"
+read -rp "> " choice
+case "$choice" in
+  1) sudo rpm-ostree rollback && echo "Rollback staged. Rebooting..." && sleep 2 && systemctl reboot ;;
+  2) sudo ostree admin pin 0 && echo "Current deployment pinned permanently." ;;
+  3) rpm-ostree upgrade --check ;;
+  *) exit 0 ;;
+esac
