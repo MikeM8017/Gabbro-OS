@@ -1,55 +1,63 @@
 name: gabbro-os
-description: Minimal immutable Niri + DankMaterialShell distro with Windows 11 container support and local AI
+description: Minimal immutable Niri + DMS distro with GrapheneOS-grade privacy, sandboxed apps, Windows 11 containers, and on-demand local AI
 base-image: ghcr.io/blue-build/base-images/fedora-base
 image-version: latest
 
 modules:
-  - type: rpm-ostree
+  - type: dnf
     repos:
-      - https://copr.fedorainfracloud.org/coprs/avengemedia/danklinux/repo/fedora-%OS_VERSION%/avengemedia-danklinux-fedora-%OS_VERSION%.repo
-      - https://copr.fedorainfracloud.org/coprs/scottames/ghostty/repo/fedora-%OS_VERSION%/scottames-ghostty-fedora-%OS_VERSION%.repo
+      copr:
+        - duxlabs/dms
+        - duxlabs/dux-repo
+        - scottames/ghostty
     install:
-      # Core Audio, Networking & GPU Drivers (Required on bare fedora-base)
-      - NetworkManager
-      - NetworkManager-wifi
-      - pipewire
-      - pipewire-pulseaudio
-      - wireplumber
-      - bluez
-      - mesa-dri-drivers
-      - mesa-vulkan-drivers
-      - vulkan-loader
-      - google-noto-sans-fonts
-      - jetbrains-mono-fonts-all
-      - adwaita-icon-theme
+      skip-unavailable: true
+      packages:
+        # Core Audio, Networking & GPU Drivers
+        - NetworkManager
+        - NetworkManager-wifi
+        - pipewire
+        - pipewire-pulseaudio
+        - wireplumber
+        - bluez
+        - mesa-dri-drivers
+        - mesa-vulkan-drivers
+        - vulkan-loader
+        - google-noto-sans-fonts
+        - jetbrains-mono-fonts-all
+        - adwaita-icon-theme
 
-      # Niri Compositor + DankMaterialShell (DMS)
-      - niri
-      - dms
-      - dms-greeter
-      - greetd
-      - matugen
-      - cava
-      - qt6-qtmultimedia
-      - xwayland-satellite
-      - xdg-desktop-portal-gtk
-      - xdg-desktop-portal-gnome
-      - polkit-gnome
-      - brightnessctl
-      - playerctl
-      - ghostty
+        # Niri Compositor + Dux Modular Shell (DMS)
+        - niri
+        - dux-shell
+        - dux-greeter
+        - greetd
+        - matugen
+        - cava
+        - qt6-qtmultimedia
+        - xdg-desktop-portal-gtk
+        - xdg-desktop-portal-gnome
+        - polkit-gnome
+        - brightnessctl
+        - playerctl
 
-      # Virtualization & Containers (For Windows 11 via WinApps / Dockur)
-      - podman
-      - podman-compose
-      - docker-cli
-      - containerd
-      - qemu-kvm
-      - libvirt
-      - virt-manager
+        # Terminal, Shell & File Manager (Zero Bloat)
+        - ghostty
+        - fish
+        - dolphin
+        - kio-extras
 
-      # Local AI Runtime (Works with AMD, Intel, and NVIDIA)
-      - ramalama
+        # Virtualization & Containers (For Windows 11 via WinApps / Dockur)
+        - podman
+        - podman-compose
+        - docker-cli
+        - containerd
+        - qemu-kvm
+        - libvirt
+        - virt-manager
+
+        # On-Demand Local AI Runtime (AMD, Intel & NVIDIA)
+        - ramalama
 
   # Copy files/system/* (including /etc/greetd/config.toml) into the image
   - type: files
@@ -57,11 +65,12 @@ modules:
       - source: system
         destination: /
 
-  # Ensure greeter user permissions & directories are ready
+  # Set Fish as default shell for new users & configure greeter permissions
   - type: script
     snippets:
       - "usermod -aG video,input greeter || true"
       - "mkdir -p /var/lib/greeter && chown -R greeter:greeter /var/lib/greeter"
+      - "sed -i 's|SHELL=/bin/bash|SHELL=/usr/bin/fish|g' /etc/default/useradd || true"
 
   # Enable system and user services
   - type: systemd
@@ -76,11 +85,14 @@ modules:
       enabled:
         - dms.service
 
+  # Sandboxed Flatpak Apps + Bazaar App Store (Zero Productivity Bloat)
   - type: default-flatpaks
     notify: true
     system:
       install:
-        - org.mozilla.firefox
-        - org.gnome.Nautilus
+        - io.github.kolunmi.Bazaar
+        - com.github.tchx84.Flatseal
+        - io.gitlab.librewolf-community
+        - com.jeffser.Alpaca
 
   - type: signing
